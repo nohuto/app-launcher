@@ -35,7 +35,7 @@ It must show `Good signature from "nohuto <contact@noverse.dev>"`, made by the s
 
 ## Preferences
 
-Right click the search box to change most of them or to open `preferences.json`.
+Right click the search box and click "Preferences" to open `preferences.json`.
 
 ```jsonc
 {
