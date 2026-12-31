@@ -1,0 +1,35 @@
+#include <winres.h>
+
+1 ICON "launcher.ico"
+1 RT_MANIFEST "app.manifest"
+
+#include <win32ui/win32ui.rc>
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION APP_LAUNCHER_VERSION_MAJOR, APP_LAUNCHER_VERSION_MINOR, APP_LAUNCHER_VERSION_PATCH, 0
+PRODUCTVERSION APP_LAUNCHER_VERSION_MAJOR, APP_LAUNCHER_VERSION_MINOR, APP_LAUNCHER_VERSION_PATCH, 0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "nohuto"
+            VALUE "FileDescription", "app-launcher"
+            VALUE "FileVersion", APP_LAUNCHER_VERSION_STRING
+            VALUE "InternalName", "app-launcher"
+            VALUE "LegalCopyright", "(C) 2026 nohuto"
+            VALUE "OriginalFilename", "app-launcher.exe"
+            VALUE "ProductName", "app-launcher"
+            VALUE "ProductVersion", APP_LAUNCHER_VERSION_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
