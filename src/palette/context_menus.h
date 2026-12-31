@@ -23,9 +23,13 @@ enum class MenuCommand
     kFont,
     kKeepHistory,
     kClearHistory,
+    kDisableInFullscreen,
     kStartup,
     kDataNextToExe,
     kPreferences,
+    kCheckUpdates,
+    kAutoCheckUpdates,
+    kAbout,
     kExit,
     kLaunch,
     kLaunchElevated,
@@ -37,9 +41,11 @@ struct SearchMenuState
     bool settings_dialog;
     bool keeps_history;
     bool has_history;
+    bool disable_in_fullscreen;
     bool startup;
     bool portable;
     bool data_next_to_exe;
+    bool auto_check_updates;
 };
 
 MenuCommand TrackSearchMenu(HWND owner, HWND query, POINT screen, const SearchMenuState& state);

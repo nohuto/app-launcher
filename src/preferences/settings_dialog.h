@@ -6,17 +6,12 @@
 #include <windows.h>
 
 #include <string>
+#include <string_view>
 
 namespace app_launcher
 {
 
-enum class SettingsDialog
-{
-    kThemePresets,
-    kFont,
-};
-
 // loads shell32, so only the helper may call this
-DWORD ShowSettingsDialog(SettingsDialog dialog, const std::wstring& preferences_path, const std::wstring& presets_path);
+DWORD ShowDialog(std::wstring_view verb, const std::wstring& preferences_path, const std::wstring& presets_path);
 
 } // namespace app_launcher

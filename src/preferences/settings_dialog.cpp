@@ -3,6 +3,8 @@
 
 #include "preferences/settings_dialog.h"
 
+#include "helper/shell_launch.h"
+#include "helper/update_check.h"
 #include "preferences/preferences.h"
 
 #include <win32ui/dialog/dialog_window.h>
@@ -21,7 +23,7 @@
 namespace app_launcher
 {
 
-DWORD ShowSettingsDialog(SettingsDialog dialog, const std::wstring& preferences_path, const std::wstring& presets_path)
+DWORD ShowDialog(std::wstring_view verb, const std::wstring& preferences_path, const std::wstring& presets_path)
 {
     const win32ui::GuiRuntime runtime;
     if (!win32ui::RegisterDialogClass(GetModuleHandleW(nullptr), L"app-launcher.Dialog", false, 1))
@@ -32,6 +34,25 @@ DWORD ShowSettingsDialog(SettingsDialog dialog, const std::wstring& preferences_
     auto preferences = LoadPreferences(preferences_path, &error);
     win32ui::SetThemeMode(preferences.theme, presets_path, &preferences.theme_preset);
     ApplyFont(preferences);
+    if (verb == kCheckUpdates || verb == kCheckUpdatesSilent)
+    {
+        return CheckForUpdates(verb == kCheckUpdatesSilent);
+    }
+    if (verb == kAbout)
+    {
+        win32ui::AboutSpec about;
+        about.title = L"About AppLauncher";
+        about.rows = {
+            L"AppLauncher " APP_LAUNCHER_VERSION_TEXT,
+            L"\u00a9 nohuto 2026",
+            L"Repository: <a href=\"https://github.com/nohuto/app-launcher\">https://github.com/nohuto/app-launcher</a>",
+            L"Discord: <a href=\"https://discord.noverse.dev\">https://discord.noverse.dev</a>",
+            L"Website: <a href=\"https://www.noverse.dev/\">https://www.noverse.dev/</a>",
+            L"Email: <a href=\"mailto:contact@noverse.dev\">contact@noverse.dev</a>",
+        };
+        win32ui::ShowAbout(nullptr, about);
+        return ERROR_SUCCESS;
+    }
     const auto save = [&](const std::function<void(Preferences&)>& change) {
         if (!ChangePreferences(preferences_path, change, &error))
         {
@@ -43,7 +64,7 @@ DWORD ShowSettingsDialog(SettingsDialog dialog, const std::wstring& preferences_
         return true;
     };
 
-    if (dialog == SettingsDialog::kFont)
+    if (verb == kChooseFont)
     {
         win32ui::FontChoice choice;
         if (win32ui::ChooseUiFont(nullptr, PreferredFont(preferences), win32ui::MessageFontLogFont(0), &choice))

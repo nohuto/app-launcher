@@ -18,6 +18,9 @@ inline constexpr std::wstring_view kShowAppFile = L"--show-file";
 inline constexpr std::wstring_view kOpenFile = L"--open-file";
 inline constexpr std::wstring_view kEditThemes = L"--edit-themes";
 inline constexpr std::wstring_view kChooseFont = L"--choose-font";
+inline constexpr std::wstring_view kCheckUpdates = L"--check-updates";
+inline constexpr std::wstring_view kCheckUpdatesSilent = L"--check-updates-silent";
+inline constexpr std::wstring_view kAbout = L"--about";
 
 // ERROR_CANCELLED when the user declines elevation
 DWORD RunHelper();

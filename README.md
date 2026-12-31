@@ -10,7 +10,7 @@ The binaries can be downloaded via the [releases](https://github.com/nohuto/app-
 winget install nohuto.AppLauncher
 ```
 
-Installed copies have their data in `%LOCALAPPDATA%\Noverse\AppLauncher`, portable ones in `data` next to `app-launcher.exe`, which you can toggle via `Store Data Next to AppLauncher` in the menu of the search box.
+Installed copies have their data in `%LOCALAPPDATA%\Noverse\AppLauncher`, portable ones in `data` next to `app-launcher.exe`, which you can toggle via `Store data next to AppLauncher` in the menu of the search box.
 
 ### Verify Binaries
 
@@ -40,6 +40,7 @@ Right click the search box to change most of them or to open `preferences.json`.
 ```jsonc
 {
   "hotkey": "Ctrl+Space",         // Ctrl, Alt, Shift, Win with a letter, digit, Space or F1 to F24, F keys also work alone
+  "disable_in_fullscreen": true,  // hotkey does nothing while a fullscreen window is in front
   "theme": "system",              // system, light, dark, custom
   "theme_preset": "Default Dark", // preset for custom
   "font_face": "",                // empty = font from Windows
@@ -48,6 +49,7 @@ Right click the search box to change most of them or to open `preferences.json`.
   "font_italic": false,
   "history": false,               // apps you start often move up and are listed while the search box is empty
   "history_count": 3,             // number of apps in that list
+  "auto_check_updates": false,
   "data_next_to_exe": true        // portable copies only
 }
 ```

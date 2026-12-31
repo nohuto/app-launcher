@@ -56,6 +56,7 @@ constexpr int kVisibleRows = 8;
 constexpr int kWidthDip = 640;
 constexpr int kMarginDip = 12;
 constexpr int kSearchBarDip = 52;
+constexpr uint64_t kUpdateCheckInterval = 24 * 60 * 60 * 1000;
 
 enum class Command
 {
@@ -92,6 +93,13 @@ struct Palette
     std::wstring history_path;
     uint64_t settings_time = 0;
     std::wstring settings_error;
+    Hotkey hotkey;
+    bool has_hotkey = false;
+    HWND fullscreen = nullptr;                                              // has the hotkey for itself
+    win32ui::UniqueNative<HWINEVENTHOOK, UnhookWinEvent> foreground_events; // only while disabled in fullscreen
+    win32ui::UniqueNative<HWINEVENTHOOK, UnhookWinEvent> fullscreen_events;
+    bool auto_check_updates = false;
+    uint64_t next_update_check = 0;
     bool startup = false;
 
     std::wstring catalog_path;
@@ -136,7 +144,19 @@ uint64_t SettingsTime(const Palette& palette)
     return LastWrite(palette.preferences_path) + LastWrite(palette.presets_path);
 }
 
-Hotkey ReadSettings(Palette& palette)
+Palette* g_palette = nullptr;
+
+void UpdateHotkey(Palette& palette);
+
+void CALLBACK OnWindowEvent(HWINEVENTHOOK, DWORD, HWND, LONG object, LONG, DWORD, DWORD)
+{
+    if (object == OBJID_WINDOW)
+    {
+        UpdateHotkey(*g_palette);
+    }
+}
+
+void ReadSettings(Palette& palette)
 {
     palette.settings_time = SettingsTime(palette);
     const auto settings = LoadPreferences(palette.preferences_path, &palette.settings_error);
@@ -151,6 +171,12 @@ Hotkey ReadSettings(Palette& palette)
         palette.settings_error = L"There is no theme preset named " + settings.theme_preset + L'.';
     }
     ApplyFont(settings);
+    palette.hotkey = settings.hotkey;
+    if (settings.disable_in_fullscreen != static_cast<bool>(palette.foreground_events))
+    {
+        palette.foreground_events.reset(settings.disable_in_fullscreen ? SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, OnWindowEvent, 0, 0, WINEVENT_OUTOFCONTEXT) : nullptr);
+    }
+    palette.auto_check_updates = settings.auto_check_updates;
     palette.history_count = settings.history_count;
     if (settings.history != palette.keeps_history)
     {
@@ -161,21 +187,49 @@ Hotkey ReadSettings(Palette& palette)
             palette.history.Load(palette.history_path);
         }
     }
-    return settings.hotkey;
 }
 
-void RegisterHotkey(Palette& palette, Hotkey hotkey)
+bool IsFullscreen(HWND window, DWORD process)
 {
-    if (RegisterHotKey(palette.window, kHotkeyId, hotkey.modifiers | MOD_NOREPEAT, hotkey.key))
+    DWORD shell = 0;
+    GetWindowThreadProcessId(GetShellWindow(), &shell);
+    if (process == shell || win32ui::ClassIs(window, L"Windows.UI.Core.CoreWindow") || GetPropW(window, L"NonRudeHWND"))
     {
-        return;
+        return false;
     }
-    const DWORD error = GetLastError();
-    if (!palette.settings_error.empty())
+    MONITORINFO display = {sizeof(display)};
+    RECT area = {};
+    RECT both = {};
+    return !(GetWindowLongW(window, GWL_STYLE) & (WS_DLGFRAME | WS_THICKFRAME)) && GetWindowRect(window, &area) &&
+           GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &display) && UnionRect(&both, &area, &display.rcMonitor) && EqualRect(&both, &area);
+}
+
+void UpdateHotkey(Palette& palette)
+{
+    const HWND front = GetForegroundWindow();
+    DWORD process = 0;
+    const DWORD thread = GetWindowThreadProcessId(front, &process);
+    const HWND fullscreen = palette.foreground_events && IsFullscreen(front, process) ? front : nullptr;
+    if (fullscreen != palette.fullscreen)
     {
-        palette.settings_error += L' ';
+        // it can leave fullscreen and stay in front, also before these events start
+        palette.fullscreen = fullscreen;
+        palette.fullscreen_events.reset(fullscreen ? SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, nullptr, OnWindowEvent, process, thread, WINEVENT_OUTOFCONTEXT) : nullptr);
+        UpdateHotkey(palette);
     }
-    palette.settings_error += error == ERROR_HOTKEY_ALREADY_REGISTERED ? L"The hotkey is already in use." : L"The hotkey is unavailable.";
+    else if (fullscreen && palette.has_hotkey)
+    {
+        UnregisterHotKey(palette.window, kHotkeyId);
+        palette.has_hotkey = false;
+    }
+    else if (!fullscreen && !palette.has_hotkey)
+    {
+        palette.has_hotkey = RegisterHotKey(palette.window, kHotkeyId, palette.hotkey.modifiers | MOD_NOREPEAT, palette.hotkey.key) != FALSE;
+        if (!palette.has_hotkey && palette.settings_error.empty())
+        {
+            palette.settings_error = GetLastError() == ERROR_HOTKEY_ALREADY_REGISTERED ? L"The hotkey is already in use." : L"The hotkey is unavailable.";
+        }
+    }
 }
 
 void ApplyFonts(Palette& palette, UINT dpi)
@@ -212,9 +266,10 @@ int Selection(const Palette& palette)
 
 void ReloadSettings(Palette& palette)
 {
-    const Hotkey hotkey = ReadSettings(palette);
+    ReadSettings(palette);
     UnregisterHotKey(palette.window, kHotkeyId);
-    RegisterHotkey(palette, hotkey);
+    palette.has_hotkey = false;
+    UpdateHotkey(palette);
     ApplyFonts(palette, palette.fonts.dpi());
     ApplyTheme(palette);
 }
@@ -466,6 +521,11 @@ void FinishLaunch(Palette& palette, DWORD error)
         {
             palette.history.Record(palette.launch_id, static_cast<uint64_t>(std::time(nullptr)));
         }
+        if (palette.auto_check_updates && !palette.launch_id.empty() && !IsWindowVisible(palette.window) && !palette.settings_dialog.handle() && GetTickCount64() >= palette.next_update_check &&
+            !palette.settings_dialog.Start({kCheckUpdatesSilent, palette.preferences_path, palette.presets_path}))
+        {
+            palette.next_update_check = GetTickCount64() + kUpdateCheckInterval;
+        }
     }
     else if (error != ERROR_CANCELLED)
     {
@@ -604,9 +664,26 @@ void ShowResultMenu(Palette& palette, POINT screen)
     }
 }
 
+void OpenDialog(Palette& palette, std::wstring_view verb)
+{
+    if (const DWORD error = palette.settings_dialog.Start({verb, palette.preferences_path, palette.presets_path}))
+    {
+        ShowError(palette, L"Could not open the dialog.", error);
+    }
+}
+
 void ShowSearchMenu(Palette& palette, POINT screen)
 {
-    const SearchMenuState state{palette.settings_dialog.handle() != nullptr, palette.keeps_history, LastWrite(palette.history_path) != 0, palette.startup, !palette.portable_directory.empty(), palette.data_directory == palette.portable_directory};
+    const SearchMenuState state{
+        .settings_dialog = palette.settings_dialog.handle() != nullptr,
+        .keeps_history = palette.keeps_history,
+        .has_history = LastWrite(palette.history_path) != 0,
+        .disable_in_fullscreen = static_cast<bool>(palette.foreground_events),
+        .startup = palette.startup,
+        .portable = !palette.portable_directory.empty(),
+        .data_next_to_exe = palette.data_directory == palette.portable_directory,
+        .auto_check_updates = palette.auto_check_updates,
+    };
     const MenuCommand command = TrackSearchMenu(palette.window, palette.query, screen, state);
     switch (command)
     {
@@ -631,17 +708,19 @@ void ShowSearchMenu(Palette& palette, POINT screen)
         });
         break;
     case MenuCommand::kThemePresets:
+        OpenDialog(palette, kEditThemes);
+        break;
     case MenuCommand::kFont:
-        if (const DWORD error = palette.settings_dialog.Start({command == MenuCommand::kFont ? kChooseFont : kEditThemes, palette.preferences_path, palette.presets_path}))
-        {
-            ShowError(palette, L"Could not open the dialog.", error);
-        }
+        OpenDialog(palette, kChooseFont);
         break;
     case MenuCommand::kKeepHistory:
         ChangeSettings(palette, [&](Preferences& preferences) { preferences.history = !palette.keeps_history; });
         break;
     case MenuCommand::kClearHistory:
         ClearHistory(palette);
+        break;
+    case MenuCommand::kDisableInFullscreen:
+        ChangeSettings(palette, [&](Preferences& preferences) { preferences.disable_in_fullscreen = !palette.foreground_events; });
         break;
     case MenuCommand::kStartup:
         ToggleStartup(palette);
@@ -651,6 +730,15 @@ void ShowSearchMenu(Palette& palette, POINT screen)
         break;
     case MenuCommand::kPreferences:
         Launch(palette, L"Preferences", kOpenFile, palette.preferences_path);
+        break;
+    case MenuCommand::kCheckUpdates:
+        OpenDialog(palette, kCheckUpdates);
+        break;
+    case MenuCommand::kAutoCheckUpdates:
+        ChangeSettings(palette, [&](Preferences& preferences) { preferences.auto_check_updates = !palette.auto_check_updates; });
+        break;
+    case MenuCommand::kAbout:
+        OpenDialog(palette, kAbout);
         break;
     case MenuCommand::kExit:
         DestroyWindow(palette.window);
@@ -779,7 +867,12 @@ LRESULT Palette::Handle(UINT message, WPARAM wparam, LPARAM lparam)
             }
             else
             {
-                Show(*this);
+                // the window in front can have gone fullscreen since it got there
+                UpdateHotkey(*this);
+                if (!fullscreen)
+                {
+                    Show(*this);
+                }
             }
         }
         return 0;
@@ -861,6 +954,9 @@ LRESULT Palette::Handle(UINT message, WPARAM wparam, LPARAM lparam)
             return 0;
         }
         break;
+    case WM_DISPLAYCHANGE:
+        UpdateHotkey(*this);
+        break;
     case WM_SETTINGCHANGE:
         if (wparam == SPI_SETNONCLIENTMETRICS)
         {
@@ -906,7 +1002,8 @@ int RunPalette(HINSTANCE instance)
         return static_cast<int>(error);
     }
     OpenDataDirectory(palette, directory);
-    const Hotkey hotkey = ReadSettings(palette);
+    g_palette = &palette;
+    ReadSettings(palette);
 
     // no class icon, nothing shows it and loading it brings in the image codecs
     if (win32ui::RegisterWindowClass(instance, kWindowClass, &win32ui::ObjectWindowProc<Palette, &Palette::window, &Palette::Handle>, 0, CS_DROPSHADOW) != ERROR_SUCCESS ||
@@ -918,7 +1015,7 @@ int RunPalette(HINSTANCE instance)
     const DWORD corner = DWMWCP_ROUND;
     DwmSetWindowAttribute(palette.window, DWMWA_WINDOW_CORNER_PREFERENCE, &corner, sizeof(corner));
 
-    RegisterHotkey(palette, hotkey);
+    UpdateHotkey(palette);
     if (!palette.settings_error.empty())
     {
         Show(palette);

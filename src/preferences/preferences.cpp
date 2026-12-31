@@ -30,7 +30,6 @@ constexpr wchar_t kName[] = L"app-launcher";
 constexpr wchar_t kDataFolder[] = L"Noverse\\AppLauncher";
 constexpr wchar_t kDefaultHotkey[] = L"Ctrl+Space";
 #endif
-constexpr wchar_t kUninstallKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\489be660-9779-4a50-b989-f72ac01b18a8_is1";
 constexpr wchar_t kRunKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kApprovedKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run";
 
@@ -55,6 +54,7 @@ bool SavePreferences(const std::wstring& path, const Preferences& preferences, s
     win32ui::JsonWriter writer;
     writer.BeginObject();
     writer.String(L"hotkey", preferences.hotkey_text);
+    writer.Bool(L"disable_in_fullscreen", preferences.disable_in_fullscreen);
     writer.String(L"theme", win32ui::ThemeModeName(preferences.theme));
     writer.String(L"theme_preset", preferences.theme_preset);
     writer.String(L"font_face", preferences.font_face);
@@ -63,6 +63,7 @@ bool SavePreferences(const std::wstring& path, const Preferences& preferences, s
     writer.Bool(L"font_italic", preferences.font_italic);
     writer.Bool(L"history", preferences.history);
     writer.Unsigned(L"history_count", preferences.history_count);
+    writer.Bool(L"auto_check_updates", preferences.auto_check_updates);
     writer.Bool(L"data_next_to_exe", preferences.data_next_to_exe);
     writer.End();
     if (const DWORD failure = win32ui::WriteTextFileAtomic(path.c_str(), writer.Take()))
@@ -184,6 +185,10 @@ Preferences LoadPreferences(const std::wstring& path, std::wstring* error)
     Preferences preferences = defaults;
     win32ui::JsonReader reader(text, error);
     const bool valid = reader.Object([&](const std::wstring& key) {
+        if (key == L"disable_in_fullscreen")
+        {
+            return reader.Bool(&preferences.disable_in_fullscreen);
+        }
         if (key == L"theme_preset")
         {
             return reader.String(&preferences.theme_preset);
@@ -214,6 +219,10 @@ Preferences LoadPreferences(const std::wstring& path, std::wstring* error)
         if (key == L"history_count")
         {
             return reader.Unsigned(&preferences.history_count);
+        }
+        if (key == L"auto_check_updates")
+        {
+            return reader.Bool(&preferences.auto_check_updates);
         }
         if (key == L"data_next_to_exe")
         {

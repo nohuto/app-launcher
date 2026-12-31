@@ -24,6 +24,7 @@ struct Preferences
 {
     Hotkey hotkey;
     std::wstring hotkey_text;
+    bool disable_in_fullscreen = true;
     win32ui::ThemeMode theme = win32ui::ThemeMode::kSystem;
     std::wstring theme_preset;
     std::wstring font_face; // empty and 0 for the ones from Windows
@@ -32,12 +33,14 @@ struct Preferences
     bool font_italic = false;
     bool history = false;
     uint64_t history_count = 3;
+    bool auto_check_updates = false;
     bool data_next_to_exe = true; // only used by portable copies
 };
 
 inline constexpr int kMaxFontSize = 72;
 
 inline constexpr wchar_t kPreferencesFile[] = L"preferences.json";
+inline constexpr wchar_t kUninstallKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\489be660-9779-4a50-b989-f72ac01b18a8_is1";
 
 // portable is empty when the data cant be next to the exe
 DWORD DataDirectory(std::wstring* path, std::wstring* portable);

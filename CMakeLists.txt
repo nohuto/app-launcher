@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(app-launcher VERSION 0.1.0 LANGUAGES CXX RC)
+project(app-launcher VERSION 0.1.1 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -29,6 +29,7 @@ add_library(launcher_parts STATIC
     src/catalog/catalog_file.cpp
     src/helper/helper_process.cpp
     src/helper/shell_launch.cpp
+    src/helper/update_check.cpp
     src/match/fuzzy_score.cpp
     src/match/launch_history.cpp
     src/palette/context_menus.cpp
@@ -39,6 +40,7 @@ add_library(launcher_parts STATIC
 )
 target_include_directories(launcher_parts PUBLIC src)
 target_link_libraries(launcher_parts PUBLIC launcher_settings win32ui dwmapi)
+target_compile_definitions(launcher_parts PRIVATE APP_LAUNCHER_VERSION_TEXT=L"${PROJECT_VERSION}")
 if (APP_LAUNCHER_DEV AND CMAKE_GENERATOR MATCHES "Visual Studio")
     target_compile_options(launcher_parts PRIVATE /analyze /analyze:external-)
 endif()
@@ -46,7 +48,7 @@ endif()
 add_executable(app-launcher WIN32 src/main.cpp resources/app.rc)
 target_link_libraries(app-launcher PRIVATE launcher_parts delayimp)
 target_link_options(app-launcher PRIVATE /MANIFEST:NO /DELAYLOAD:shell32.dll /DELAYLOAD:ole32.dll /DELAYLOAD:userenv.dll
-    /DELAYLOAD:comdlg32.dll /DELAYLOAD:oleacc.dll /DELAYLOAD:oleaut32.dll)
+    /DELAYLOAD:comdlg32.dll /DELAYLOAD:oleacc.dll /DELAYLOAD:oleaut32.dll /DELAYLOAD:winhttp.dll /DELAYLOAD:bcrypt.dll)
 if (NOT CMAKE_CXX_FLAGS MATCHES "/fsanitize=address")
     target_link_options(app-launcher PRIVATE /DEPENDENTLOADFLAG:0x800)
 endif()

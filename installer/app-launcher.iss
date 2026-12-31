@@ -77,9 +77,18 @@ begin
   Result := '';
 end;
 
-function RestartLauncher: Boolean;
+procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  Result := WasRunning;
+  if (CurStep = ssDone) and not WizardSilent then
+    WasRunning := False;
+end;
+
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+begin
+  if WasRunning then
+    Exec(ExpandConstant('{app}\{#AppExeName}'), '', '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -99,7 +108,6 @@ end;
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Start AppLauncher (Ctrl+Space opens it)"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\{#AppExeName}"; Flags: nowait skipifnotsilent; Check: RestartLauncher
 
 [UninstallDelete]
 Type: files; Name: "{#DataDir}\catalog.*"

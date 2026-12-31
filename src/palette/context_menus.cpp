@@ -60,6 +60,7 @@ MenuCommand TrackSearchMenu(HWND owner, HWND query, POINT screen, const SearchMe
     Append(history, MenuCommand::kClearHistory, L"&Clear history", nullptr, state.has_history);
     AppendSubMenu(menu, history, L"H&istory");
 
+    Append(menu, MenuCommand::kDisableInFullscreen, L"Disable in f&ullscreen", nullptr, true, state.disable_in_fullscreen);
     Append(menu, MenuCommand::kStartup, L"&Start with Windows", nullptr, true, state.startup);
     if (state.portable)
     {
@@ -67,6 +68,13 @@ MenuCommand TrackSearchMenu(HWND owner, HWND query, POINT screen, const SearchMe
     }
     Separator(menu);
     Append(menu, MenuCommand::kPreferences, L"P&references");
+
+    const HMENU help = CreatePopupMenu();
+    Append(help, MenuCommand::kCheckUpdates, L"Check &for updates", nullptr, !state.settings_dialog);
+    Append(help, MenuCommand::kAutoCheckUpdates, L"&Check for updates automatically", nullptr, true, state.auto_check_updates);
+    Separator(help);
+    Append(help, MenuCommand::kAbout, L"&About AppLauncher", nullptr, !state.settings_dialog);
+    AppendSubMenu(menu, help, L"He&lp");
     Append(menu, MenuCommand::kExit, L"E&xit");
     return static_cast<MenuCommand>(win32ui::TrackContextMenu(menu, screen, owner));
 }

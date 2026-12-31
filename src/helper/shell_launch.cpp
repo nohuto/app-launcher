@@ -140,7 +140,7 @@ DWORD RunHelper()
     }
     const auto& verb = args[0];
     const bool refresh = verb == kRefreshCatalog && (args.size() == 3 || args.size() == 4);
-    const bool dialog = args.size() == 3 && (verb == kEditThemes || verb == kChooseFont);
+    const bool dialog = args.size() == 3 && (verb == kEditThemes || verb == kChooseFont || verb == kCheckUpdates || verb == kCheckUpdatesSilent || verb == kAbout);
     const bool open = args.size() == 2 && (verb == kOpenFile || verb == kLaunchApp || verb == kLaunchElevated || verb == kShowAppFile);
     if (!refresh && !dialog && !open)
     {
@@ -157,7 +157,7 @@ DWORD RunHelper()
     }
     if (dialog)
     {
-        return ShowSettingsDialog(verb == kEditThemes ? SettingsDialog::kThemePresets : SettingsDialog::kFont, args[1], args[2]);
+        return ShowDialog(verb, args[1], args[2]);
     }
     UpdateEnvironment();
     if (verb == kOpenFile)
