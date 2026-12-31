@@ -1,10 +1,10 @@
 # AppLauncher
 
-Intentionally simple and resource efficient native app launcher for W10/11 (x64), it finds everything in the `shell:AppsFolder` folder, so desktop apps from the *Start menu* and *Store apps*.
+An intentionally simple and resource efficient native app launcher for W10/11 (x64), it finds everything in the `shell:AppsFolder` folder, so desktop apps from the *Start menu* and *Store apps*.
 
 ## Installation
 
-The binaries can be downloaded via the [releases](https://github.com/nohuto/app-launcher/releases), winget (not yet) or by building them on your own (`build.bat`).
+The binaries can be downloaded via the [releases](https://github.com/nohuto/app-launcher/releases), winget ([not yet](https://github.com/microsoft/winget-pkgs/pull/523266)) or by building them on your own (`build.bat`).
 
 ```powershell
 winget install nohuto.AppLauncher
