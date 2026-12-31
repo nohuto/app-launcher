@@ -18,7 +18,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR command_line, int)
     const int error = app_launcher::RunPalette(instance);
     if (error)
     {
-        MessageBoxW(nullptr, win32ui::FormatWin32Error(error).c_str(), L"app-launcher", MB_ICONERROR);
+        MessageBoxW(nullptr, win32ui::FormatWin32Error(error).c_str(), L"AppLauncher", MB_ICONERROR);
     }
     return error;
 }

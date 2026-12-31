@@ -1,6 +1,7 @@
 #define AppId "489be660-9779-4a50-b989-f72ac01b18a8"
-#define AppName "app-launcher"
+#define AppName "AppLauncher"
 #define AppExeName "app-launcher.exe"
+#define InstanceName "app-launcher"
 #define BuildDir "..\\build\\x64-release\\Release"
 #define AppVersion GetFileVersionString(AddBackslash(BuildDir) + AppExeName)
 #define DataDir "{localappdata}\Noverse\AppLauncher"
@@ -47,8 +48,8 @@ Source: "{#BuildDir}\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: startmenu
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExeName}"""; Tasks: startup
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#InstanceName}"; ValueData: """{app}\{#AppExeName}"""; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "{#InstanceName}"; Flags: uninsdeletevalue
 
 [Code]
 var
@@ -59,12 +60,12 @@ var
   Window: HWND;
   Tries: Integer;
 begin
-  Window := FindWindowByClassName('{#AppName}');
+  Window := FindWindowByClassName('{#InstanceName}');
   if Window = 0 then
     Exit;
   WasRunning := True;
   PostMessage(Window, $10, 0, 0); // WM_CLOSE
-  while CheckForMutexes('{#AppName}') and (Tries < 100) do begin
+  while CheckForMutexes('{#InstanceName}') and (Tries < 100) do begin
     Sleep(50);
     Tries := Tries + 1;
   end;
@@ -91,13 +92,13 @@ begin
     Exit;
   Folder := ExpandConstant('{#DataDir}');
   if not RemoveDir(Folder) and DirExists(Folder) and not UninstallSilent then
-    if MsgBox('Also remove app-launcher''s data? This deletes your preferences, theme presets and launch history.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    if MsgBox('Also remove AppLauncher''s data? This deletes your preferences, theme presets and launch history.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
       DelTree(Folder, True, True, True);
   RemoveDir(ExtractFileDir(Folder));
 end;
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "Start app-launcher (Ctrl+Space opens it)"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "Start AppLauncher (Ctrl+Space opens it)"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\{#AppExeName}"; Flags: nowait skipifnotsilent; Check: RestartLauncher
 
 [UninstallDelete]

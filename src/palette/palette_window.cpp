@@ -910,7 +910,7 @@ int RunPalette(HINSTANCE instance)
 
     // no class icon, nothing shows it and loading it brings in the image codecs
     if (win32ui::RegisterWindowClass(instance, kWindowClass, &win32ui::ObjectWindowProc<Palette, &Palette::window, &Palette::Handle>, 0, CS_DROPSHADOW) != ERROR_SUCCESS ||
-        !CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_COMPOSITED, kWindowClass, L"app-launcher", WS_POPUP | WS_CLIPCHILDREN, 0, 0, 0, 0, nullptr, nullptr, instance, &palette))
+        !CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_COMPOSITED, kWindowClass, L"AppLauncher", WS_POPUP | WS_CLIPCHILDREN, 0, 0, 0, 0, nullptr, nullptr, instance, &palette))
     {
         return static_cast<int>(GetLastError());
     }

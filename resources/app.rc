@@ -19,12 +19,12 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "nohuto"
-            VALUE "FileDescription", "app-launcher"
+            VALUE "FileDescription", "AppLauncher"
             VALUE "FileVersion", APP_LAUNCHER_VERSION_STRING
             VALUE "InternalName", "app-launcher"
             VALUE "LegalCopyright", "(C) 2026 nohuto"
             VALUE "OriginalFilename", "app-launcher.exe"
-            VALUE "ProductName", "app-launcher"
+            VALUE "ProductName", "AppLauncher"
             VALUE "ProductVersion", APP_LAUNCHER_VERSION_STRING
         END
     END
