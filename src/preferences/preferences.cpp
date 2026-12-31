@@ -62,6 +62,7 @@ bool SavePreferences(const std::wstring& path, const Preferences& preferences, s
     writer.Unsigned(L"font_weight", preferences.font_weight);
     writer.Bool(L"font_italic", preferences.font_italic);
     writer.Bool(L"history", preferences.history);
+    writer.Bool(L"history_list", preferences.history_list);
     writer.Unsigned(L"history_count", preferences.history_count);
     writer.Bool(L"auto_check_updates", preferences.auto_check_updates);
     writer.Bool(L"data_next_to_exe", preferences.data_next_to_exe);
@@ -215,6 +216,10 @@ Preferences LoadPreferences(const std::wstring& path, std::wstring* error)
         if (key == L"history")
         {
             return reader.Bool(&preferences.history);
+        }
+        if (key == L"history_list")
+        {
+            return reader.Bool(&preferences.history_list);
         }
         if (key == L"history_count")
         {

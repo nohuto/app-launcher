@@ -57,6 +57,7 @@ MenuCommand TrackSearchMenu(HWND owner, HWND query, POINT screen, const SearchMe
 
     const HMENU history = CreatePopupMenu();
     Append(history, MenuCommand::kKeepHistory, L"&Keep history", nullptr, true, state.keeps_history);
+    Append(history, MenuCommand::kListHistory, L"&Show while search box is empty", nullptr, state.keeps_history, state.lists_history);
     Append(history, MenuCommand::kClearHistory, L"&Clear history", nullptr, state.has_history);
     AppendSubMenu(menu, history, L"H&istory");
 

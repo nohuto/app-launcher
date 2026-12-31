@@ -43,7 +43,6 @@ DWORD ShowDialog(std::wstring_view verb, const std::wstring& preferences_path, c
         win32ui::AboutSpec about;
         about.title = L"About AppLauncher";
         about.rows = {
-            L"AppLauncher " APP_LAUNCHER_VERSION_TEXT,
             L"\u00a9 nohuto 2026",
             L"Repository: <a href=\"https://github.com/nohuto/app-launcher\">https://github.com/nohuto/app-launcher</a>",
             L"Discord: <a href=\"https://discord.noverse.dev\">https://discord.noverse.dev</a>",

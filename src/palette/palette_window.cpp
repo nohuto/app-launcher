@@ -107,6 +107,7 @@ struct Palette
     CatalogFile catalog;
     LaunchHistory history;
     bool keeps_history = false;
+    bool lists_history = false;
     uint64_t history_count = 0;
     std::vector<Match> matches;
     HelperProcess refresh;
@@ -177,6 +178,7 @@ void ReadSettings(Palette& palette)
         palette.foreground_events.reset(settings.disable_in_fullscreen ? SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, nullptr, OnWindowEvent, 0, 0, WINEVENT_OUTOFCONTEXT) : nullptr);
     }
     palette.auto_check_updates = settings.auto_check_updates;
+    palette.lists_history = settings.history_list;
     palette.history_count = settings.history_count;
     if (settings.history != palette.keeps_history)
     {
@@ -331,7 +333,7 @@ void FindMatches(Palette& palette)
     const auto now = static_cast<uint64_t>(std::time(nullptr));
     const auto add = [&](CatalogEntry entry, Command command) {
         // time 0, so launches too old to count are still listed
-        if (query.empty() && !palette.history.Weight(entry.id, 0))
+        if (query.empty() && (!palette.lists_history || !palette.history.Weight(entry.id, 0)))
         {
             return;
         }
@@ -677,6 +679,7 @@ void ShowSearchMenu(Palette& palette, POINT screen)
     const SearchMenuState state{
         .settings_dialog = palette.settings_dialog.handle() != nullptr,
         .keeps_history = palette.keeps_history,
+        .lists_history = palette.lists_history,
         .has_history = LastWrite(palette.history_path) != 0,
         .disable_in_fullscreen = static_cast<bool>(palette.foreground_events),
         .startup = palette.startup,
@@ -715,6 +718,9 @@ void ShowSearchMenu(Palette& palette, POINT screen)
         break;
     case MenuCommand::kKeepHistory:
         ChangeSettings(palette, [&](Preferences& preferences) { preferences.history = !palette.keeps_history; });
+        break;
+    case MenuCommand::kListHistory:
+        ChangeSettings(palette, [&](Preferences& preferences) { preferences.history_list = !palette.lists_history; });
         break;
     case MenuCommand::kClearHistory:
         ClearHistory(palette);

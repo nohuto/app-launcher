@@ -32,6 +32,7 @@ struct Preferences
     int font_weight = FW_NORMAL;
     bool font_italic = false;
     bool history = false;
+    bool history_list = true;
     uint64_t history_count = 3;
     bool auto_check_updates = false;
     bool data_next_to_exe = true; // only used by portable copies

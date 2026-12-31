@@ -47,7 +47,8 @@ Right click the search box to change most of them or to open `preferences.json`.
   "font_size": 0,                 // points up to 72, 0 = size from Windows
   "font_weight": 400,             // 400 = normal, 700 = bold
   "font_italic": false,
-  "history": false,               // apps you start often move up and are listed while the search box is empty
+  "history": false,               // apps you start often move up
+  "history_list": true,           // also list them while the search box is empty
   "history_count": 3,             // number of apps in that list
   "auto_check_updates": false,
   "data_next_to_exe": true        // portable copies only

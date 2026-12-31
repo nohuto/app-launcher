@@ -33,7 +33,7 @@ void CheckDefaults(const Preferences& preferences)
     CHECK(preferences.hotkey.modifiers == (MOD_CONTROL | MOD_ALT | MOD_SHIFT));
     CHECK(preferences.hotkey.key == VK_F11);
     CHECK(preferences.theme == win32ui::ThemeMode::kSystem);
-    CHECK(!preferences.history && preferences.history_count == 3);
+    CHECK(!preferences.history && preferences.history_list && preferences.history_count == 3);
     CHECK(preferences.disable_in_fullscreen && !preferences.auto_check_updates);
 }
 
@@ -79,13 +79,13 @@ void TestPreferences(const std::wstring& path)
     CHECK(custom.font_face.empty() && custom.font_size == 0 && custom.font_weight == FW_NORMAL && !custom.font_italic);
 
     const auto light = [](Preferences& preferences) { preferences.theme = win32ui::ThemeMode::kLight; };
-    CHECK(win32ui::WriteTextFileAtomic(path.c_str(), LR"({"hotkey":"win+shift+k","disable_in_fullscreen":false,"theme_preset":"Nord","font_face":"Consolas","font_size":14,"font_weight":700,"font_italic":true,"history":true,"history_count":5,"auto_check_updates":true,"data_next_to_exe":false})") == ERROR_SUCCESS);
+    CHECK(win32ui::WriteTextFileAtomic(path.c_str(), LR"({"hotkey":"win+shift+k","disable_in_fullscreen":false,"theme_preset":"Nord","font_face":"Consolas","font_size":14,"font_weight":700,"font_italic":true,"history":true,"history_list":false,"history_count":5,"auto_check_updates":true,"data_next_to_exe":false})") == ERROR_SUCCESS);
     CHECK(ChangePreferences(path, light, &error));
     const Preferences changed = LoadPreferences(path, &error);
     CHECK(error.empty());
     CHECK(changed.theme == win32ui::ThemeMode::kLight);
     CHECK(changed.hotkey.modifiers == (MOD_WIN | MOD_SHIFT) && changed.hotkey.key == 'K' && !changed.disable_in_fullscreen && changed.auto_check_updates);
-    CHECK(changed.theme_preset == L"Nord" && changed.history && changed.history_count == 5 && !changed.data_next_to_exe);
+    CHECK(changed.theme_preset == L"Nord" && changed.history && !changed.history_list && changed.history_count == 5 && !changed.data_next_to_exe);
     CHECK(changed.font_face == L"Consolas" && changed.font_size == 14 && changed.font_weight == FW_BOLD && changed.font_italic);
 
     CHECK(win32ui::WriteTextFileAtomic(path.c_str(), L"{damaged") == ERROR_SUCCESS);

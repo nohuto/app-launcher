@@ -22,6 +22,7 @@ enum class MenuCommand
     kThemePresets,
     kFont,
     kKeepHistory,
+    kListHistory,
     kClearHistory,
     kDisableInFullscreen,
     kStartup,
@@ -40,6 +41,7 @@ struct SearchMenuState
 {
     bool settings_dialog;
     bool keeps_history;
+    bool lists_history;
     bool has_history;
     bool disable_in_fullscreen;
     bool startup;
