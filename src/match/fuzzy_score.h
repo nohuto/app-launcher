@@ -20,5 +20,6 @@ inline constexpr int kWordMatch = 3000;     // contiguous from the start of a la
 inline constexpr int kInitialsMatch = 2000; // only word starts, "vsc" for Visual Studio Code
 inline constexpr int kScatteredMatch = 1000;
 int FuzzyScore(std::wstring_view folded_query, std::wstring_view name);
+int AppScore(std::wstring_view folded_query, std::wstring_view name, std::wstring_view id);
 
 } // namespace app_launcher

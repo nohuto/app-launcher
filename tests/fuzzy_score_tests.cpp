@@ -61,6 +61,21 @@ void TestRanking()
     CheckBand(L"zed", std::wstring(127, L'é') + L"Zed", kWordMatch);
 }
 
+void TestExeName()
+{
+    constexpr std::wstring_view kId = L"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\msconfig.EXE";
+    constexpr std::wstring_view kName = L"System Configuration";
+    CHECK(AppScore(L"msconfig", kName, kId) > FuzzyScore(L"msconfig", L"MsConfigs"));
+    CHECK(AppScore(L"msconfig", kName, kId) < FuzzyScore(L"msconfig", L"msconfig"));
+    CHECK(AppScore(L"msc", kName, kId) < FuzzyScore(L"msc", L"MSC Editor"));
+    CHECK(AppScore(L"msc", kName, kId) >= kWordMatch);
+    CHECK(AppScore(L"system", kName, kId) == FuzzyScore(L"system", kName));
+    CHECK(AppScore(L"config", L"Setup", kId) == kNoMatch);
+    CHECK(AppScore(L"1ac", kName, kId) == kNoMatch);
+    CHECK(AppScore(L"vendor", kName, L"Vendor.msconfig_1a2b!App") == kNoMatch);
+    CHECK(AppScore(L"", kName, kId) == 0);
+}
+
 } // namespace
 
 } // namespace app_launcher
@@ -69,5 +84,6 @@ int main()
 {
     app_launcher::TestFolding();
     app_launcher::TestRanking();
+    app_launcher::TestExeName();
     return g_failures != 0;
 }

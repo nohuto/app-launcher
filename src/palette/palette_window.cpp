@@ -337,7 +337,7 @@ void FindMatches(Palette& palette)
         {
             return;
         }
-        const int score = FuzzyScore(query, entry.name);
+        const int score = AppScore(query, entry.name, entry.id);
         if (score == kNoMatch)
         {
             return;

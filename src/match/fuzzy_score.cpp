@@ -3,6 +3,7 @@
 
 #include "match/fuzzy_score.h"
 
+#include <win32ui/system/paths.h>
 #include <win32ui/system/strings.h>
 
 #include <windows.h>
@@ -140,6 +141,17 @@ int FuzzyScore(std::wstring_view folded_query, std::wstring_view name)
     std::wstring letters(name.size(), L'\0');
     std::vector<WORD> starts(name.size());
     return Score(folded_query, name, letters.data(), starts.data());
+}
+
+int AppScore(std::wstring_view folded_query, std::wstring_view name, std::wstring_view id)
+{
+    const int score = FuzzyScore(folded_query, name);
+    if (!win32ui::HasFileExtension(id, L".exe"))
+    {
+        return score;
+    }
+    const int exe_score = FuzzyScore(folded_query, win32ui::FileBaseName(id));
+    return exe_score < kPrefixMatch ? score : std::max(score, exe_score - (kExactMatch - kPrefixMatch));
 }
 
 } // namespace app_launcher
