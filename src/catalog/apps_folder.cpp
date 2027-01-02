@@ -92,7 +92,7 @@ DWORD ListInstalledApps(uint32_t icon_pixels, std::span<const CatalogEntry> know
         }
         InstalledApp app{id.get(), name.get(), {}};
         const auto entry = std::ranges::partition_point(known, [&](const CatalogEntry& other) { return ListedBefore(other.name, other.id, app.name, app.id); });
-        if (entry != known.end() && entry->id == app.id && entry->name == app.name)
+        if (entry != known.end() && entry->id == app.id && entry->name == app.name && !entry->icon.empty())
         {
             app.icon.assign(entry->icon.begin(), entry->icon.end());
         }

@@ -103,7 +103,7 @@ DWORD RefreshCatalog(std::span<const std::wstring> args)
     {
         return error;
     }
-    if (!entries.empty() && std::ranges::equal(apps, entries, [](const InstalledApp& app, const CatalogEntry& entry) { return app.id == entry.id && app.name == entry.name; }))
+    if (!entries.empty() && std::ranges::equal(apps, entries, [](const InstalledApp& app, const CatalogEntry& entry) { return app.id == entry.id && app.name == entry.name && app.icon.size() == entry.icon.size(); }))
     {
         return ERROR_NO_WORK_DONE;
     }

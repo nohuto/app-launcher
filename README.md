@@ -4,7 +4,7 @@ An intentionally simple and resource efficient native app launcher for W10/11 (x
 
 ## Installation
 
-The binaries can be downloaded via the [releases](https://github.com/nohuto/app-launcher/releases), winget ([not yet](https://github.com/microsoft/winget-pkgs/pull/523266)) or by building them on your own (`build.bat`).
+The binaries can be downloaded via the [releases](https://github.com/nohuto/app-launcher/releases), winget or by building them on your own (`build.bat`).
 
 ```powershell
 winget install nohuto.AppLauncher
